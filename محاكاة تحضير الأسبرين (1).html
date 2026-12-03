@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة تحضير الأسبرين</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#18231f;--mut:#56645e;--acc:#0f6b63;--ok:#1a7f4b;--okbg:#e5f4ec;--bad:#9a3412;--badbg:#fdf0e8;--line:#d9e1dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#162320;--ink:#e3ece8;--mut:#9bb0a8;--acc:#5fc2b6;--ok:#6ee7a0;--okbg:#14322a;--bad:#fdba8c;--badbg:#3a2418;--line:#294039}}
+:root[data-theme="dark"]{--bg:#0e1714;--card:#162320;--ink:#e3ece8;--mut:#9bb0a8;--acc:#5fc2b6;--ok:#6ee7a0;--okbg:#14322a;--bad:#fdba8c;--badbg:#3a2418;--line:#294039}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+header{padding:16px 20px 0}
+h1{font-size:21px;margin:0;font-weight:700}
+h2{font-size:19px;margin:8px 0 2px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.notice{background:var(--badbg);color:var(--bad);padding:8px 12px;border-radius:8px;font-size:14px;margin-top:8px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 20px 24px}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.stage{position:relative;height:340px;border-radius:8px;overflow:hidden;background:#1d2b29}
+@media (max-width:820px){.stage{height:280px}}
+#cv{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+#cv canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;transform:translate(-50%,-100%);background:rgba(8,14,13,.75);color:#f1f7f4;border-radius:6px;padding:2px 9px;font-size:13px;white-space:nowrap;pointer-events:none;display:none}
+.cap{position:absolute;right:8px;left:8px;bottom:8px;background:rgba(8,14,13,.82);color:#eef6f3;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.6;white-space:pre-line}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#eef6f3;padding:20px;text-align:center}
+.play{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tab{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;cursor:pointer}
+.tab.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.tab.ok::after{content:" ✓";color:var(--ok)}
+.tag{font-size:12px;background:var(--line);border-radius:6px;padding:1px 8px;color:var(--mut)}
+.q{font-weight:600;margin:12px 0 8px}
+.opts{display:grid;gap:8px}
+button,select{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:right}
+.btn:hover{border-color:var(--acc)}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:15px;border:1px solid var(--line)}
+.good{background:var(--okbg);color:var(--ok);border-color:transparent}
+.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+textarea,input{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:76px;margin-top:6px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.calc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:6px;font-size:15px}
+.calc label{display:grid;gap:4px}
+.res{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>محاكاة تحضير الأسبرين</h1>
+<div class="mut">حمض أسيتيل الساليسيليك · لطلاب السنة الأولى · مستويات بلوم المعرفية</div>
+<div class="notice">محاكاة توضيحية لا تُغني عن التدريب المعملي. نفّذ التجربة الفعلية داخل الخزانة بكامل وسائل الوقاية وتحت إشراف مختص.</div>
+</header>
+<main>
+<section class="card">
+<div class="stage">
+<div id="cv"></div>
+<div class="lab" id="lab1"></div>
+<div class="lab" id="lab2">الأسبرين الناتج</div>
+<div class="cap" id="cap"></div>
+</div>
+<div class="play">
+<button class="btn pri" id="play">تشغيل</button>
+<button class="btn" id="step">الخطوة التالية</button>
+<button class="btn" id="rst">من البداية</button>
+<select class="btn" id="spd" aria-label="سرعة التشغيل"><option value="6000">بطيء</option><option value="4000" selected>عادي</option><option value="2000">سريع</option></select>
+</div>
+</section>
+<section class="card">
+<div class="mut" id="prog"></div>
+<div class="tabs" id="tabs"></div>
+<div id="body"></div>
+<div class="nav"><button class="btn" id="prev">السابق</button><button class="btn pri" id="next">التالي</button></div>
+</section>
+</main>
+<script>
+const ST=[
+{b:'التذكّر',l:'Remember',t:'المواد وشروط السلامة',x:'قبل أي تفاعل، تعرّف على المتفاعلات الأساسية وأدوات الوقاية.',q:'ما أول إجراء يجب القيام به قبل بدء التحضير؟',o:['ارتداء نظارات واقية وقفازات ومعطف مخبري، والعمل داخل الخزانة','تسخين حمام الماء فورًا لتوفير الوقت','صبّ الماء على حمض الكبريتيك لتخفيفه'],a:0,f:['صحيح. أنهيدريد الخل مُهيِّج وأكّال، والحمض المركّز شديد التفاعل، لذا فالوقاية والتهوية شرط مسبق.','خطأ. التسخين قبل التجهيز والوقاية خطر، والإجراء الأول دائمًا هو الوقاية والتهوية.','خطأ، وهو خطر حقيقي. القاعدة أن يُضاف الحمض إلى الماء ببطء لا العكس، لأن التخفيف يُطلق حرارة شديدة.']},
+{b:'الفهم',l:'Understand',t:'معادلة التفاعل ودور المواد',x:'المعادلة: <span dir="ltr">C<sub>7</sub>H<sub>6</sub>O<sub>3</sub> + C<sub>4</sub>H<sub>6</sub>O<sub>3</sub> → C<sub>9</sub>H<sub>8</sub>O<sub>4</sub> + CH<sub>3</sub>COOH</span> بوجود حمض الكبريتيك مُحفِّزًا.',q:'لماذا يُضاف الماء البارد بعد انتهاء التسخين؟',o:['لتحلل أنهيدريد الخل الزائد، ولدفع الأسبرين إلى الترسّب لأنه أقل ذوبانًا في الماء البارد','لرفع حرارة المحلول وتسريع التفاعل','لإذابة الأسبرين كاملًا قبل الترشيح'],a:0,f:['صحيح. الأنهيدريد الزائد يتحلل إلى حمض الخليك، والأسبرين يقل ذوبانه في البرودة فيتكوّن الراسب.','خطأ. الماء البارد يخفض الحرارة فيبطئ التفاعل، ولا يسرّعه.','خطأ. الغرض ترسيب الأسبرين لا إذابته، والذوبان الكامل يعني فقدانًا في المردود.']},
+{proc:true,b:'التطبيق',l:'Apply',t:'التنفيذ خطوة بخطوة والحساب',x:'تعمل المحاكاة تلقائيًا، ويمكنك إيقافها وتنفيذ كل خطوة بنفسك، ثم احسب المردود.'},
+{b:'التحليل',l:'Analyze',t:'تفسير نتيجة الاختبار',x:'حلّل الدليل التجريبي لتحديد وجود الشوائب في الناتج.',q:'أعطى اختبار كلوريد الحديد III على عينة الناتج لونًا بنفسجيًا واضحًا. ما أدق تفسير؟',o:['العينة ما زالت تحتوي على حمض الساليسيليك الحر (مجموعة فينول حرة)، أو التنقية غير كافية','الناتج أسبرين نقي 100%، لأن اللون البنفسجي يدل على وجود الأستر','كلوريد الحديد III يتفاعل مع الماء فقط، فلا دلالة للنتيجة'],a:0,f:['صحيح. حمض الساليسيليك يحمل مجموعة فينولية حرة تكوّن معقدًا بنفسجيًا مع الحديد III، أما الأسبرين النقي فلا يحتوي عليها.','خطأ. الأسبرين النقي لا يحتوي على مجموعة فينولية حرة، ولا يعطي هذا اللون.','خطأ. الاختبار يعتمد على تكوّن معقد بين الحديد III والفينول، وهو دليل مباشر على وجوده.']},
+{b:'التقويم',l:'Evaluate',t:'الحكم على جودة الناتج',x:'قارن نتائج درجة الانصهار واتخذ حكمًا مبررًا.',q:'عينة A تنصهر بين 118 و122°م، وعينة B تنصهر بين 134 و136°م. ما الحكم الأدق؟',o:['B أنقى، لأن نطاق انصهارها أضيق وأقرب إلى القيمة المرجعية (نحو 135°م)، بينما تخفّض الشوائب درجة الانصهار في A','A أنقى لأنها تنصهر عند درجة أقل فتكون أسهل في التحضير','لا فرق بينهما، فدرجة الانصهار لا تدل على النقاء'],a:0,f:['صحيح. الشوائب تخفض درجة الانصهار وتوسّع نطاقه، وهذا ما تُظهره العينة A.','خطأ. انخفاض درجة الانصهار مؤشر على الشوائب لا على النقاء.','خطأ. درجة الانصهار من أسرع اختبارات النقاء وأكثرها استخدامًا في المختبر.']},
+{b:'الإبداع',l:'Create',t:'تصميم تحسين للبروتوكول',x:'بناءً على ما تعلمته، صمّم تحسينًا مبررًا علميًا وعمليًا.',q:'أي مقترح تحسيني مبرَّر؟',o:['ضبط حمام الماء بمحرار على 70–80°م وتجنّب التسخين الزائد، لأنه يسبب تحلل الأسبرين وتكوّن نواتج جانبية','رفع حرارة التفاعل إلى 150°م لتقصير الزمن','إضافة الماء الساخن مباشرة إلى أنهيدريد الخل قبل التفاعل'],a:0,f:['صحيح. التحكم في الحرارة يحافظ على المنتج ويقلل الفاقد الناتج عن التحلل.','خطأ. الحرارة المرتفعة تُحلّل الأسبرين وتزيد النواتج الجانبية.','خطأ وخطير. الماء الساخن مع الأنهيدريد يتفاعل بعنف ويطلق حرارة وبخارًا.'],txt:true}
+];
+const PR=[
+{t:'أضف 2.00 غ من حمض الساليسيليك إلى الدورق الجاف.',o:'يظهر مسحوق أبيض ناعم في قاع الدورق.',p:{pw:1}},
+{t:'داخل الخزانة، أضف 5.0 مل من أنهيدريد الخل بالماصة.',o:'سائل عديم اللون تنبعث منه رائحة حادة؛ لا تستنشقه مباشرة.',p:{lv:0.6,col:'#f1f7fd'},w:'أنهيدريد الخل مُهيِّج، فاستخدم الماصة ولا تسكب مباشرة.'},
+{t:'أضف 5 قطرات من حمض الكبريتيك المركّز مع رجّ الدورق بلطف.',o:'يبدأ المسحوق بالتفاعل ويصفرّ المحلول قليلًا.',p:{col:'#faf6e4'},w:'الحمض المركّز أكّال: أضف القطرات بحذر، ولا تلمس الدورق بيد عارية.'},
+{t:'انقل الدورق إلى حمام مائي عند 70–80°م لمدة 10 إلى 15 دقيقة.',o:'يذوب المسحوق تدريجيًا ويصبح المحلول رائقًا، وتظهر فقاعات خفيفة.',p:{fx:'bath',heat:true,pw:0}},
+{t:'أزل الدورق من الحمام، ثم أضف 20 مل ماء مقطّر بارد على دفعات.',o:'يحدث ارتفاع حراري خفيف وتظهر عكارة بيضاء تدل على بداية الترسيب.',p:{fx:'bench',heat:false,lv:1.0,col:'#fbfbf6'},w:'الماء يتفاعل مع الأنهيدريد الزائد بعنف إذا أُضيف دفعة واحدة.'},
+{t:'ضع الدورق في حمام ثلج وانتظر حتى يكتمل تكوّن الراسب الأبيض.',o:'تترسب بلورات بيضاء إبرية في قاع الدورق.',p:{fx:'ice',ice:true,pw:2}},
+{t:'رشّح الراسب تحت الفراغ، واغسله بقليل من ماء بارد.',o:'يمر السائل الرائق كراشح، ويبقى الراسب على ورقة الترشيح.',p:{fx:'bench',ice:false,lv:0.15,pw:2}},
+{t:'أعِد التبلور: أذب الراسب في أقل كمية من إيثانول ساخن، ثم أضف ماءً ساخنًا حتى تبدأ العكارة.',o:'تذوب البلورات ويصبح المحلول رائقًا مصفرًا.',p:{fx:'bath',heat:true,lv:0.7,col:'#f7f2d2',pw:0}},
+{t:'برّد المحلول ببطء، ثم ضعه في حمام ثلج.',o:'تعود البلورات إلى الظهور، وتكون أكثر انتظامًا وبياضًا.',p:{fx:'ice',heat:false,ice:true,pw:2}},
+{t:'رشّح البلورات، ثم جفّفها على ساعة زجاجية وزنها.',o:'بلورات بيضاء جافة مستقرة على الساعة الزجاجية.',p:{fx:'bench',ice:false,lv:0,pw:3,watch:true}}
+];
+
+const S={cur:0,ch:[],tx:[],done:[],step:0,m0:'2.00',ma:''};
+let sc={fx:'bench',lv:0,col:'#ffffff',heat:false,ice:false,pw:0,watch:false};
+let playing=false,timer=null;
+const $=id=>document.getElementById(id);
+
+/* ---------- 3D scene ---------- */
+function init3D(){
+  const cv=$('cv');
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));
+  cv.appendChild(R.domElement);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(40,1,0.1,100);
+  cam.position.set(0,3.4,9.5);cam.lookAt(0,1,0);
+  scene.add(new THREE.AmbientLight(0xffffff,0.8));
+  const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(3,6,5);scene.add(dl);
+  const W=new THREE.Group();scene.add(W);
+  const M=(c,o=1)=>new THREE.MeshPhongMaterial({color:c,transparent:o<1,opacity:o,side:THREE.DoubleSide,shininess:50});
+  const mk=(p,g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
+
+  mk(W,new THREE.BoxGeometry(9,0.2,4.5),M(0x5d6b78),0,-0.1,0);
+  mk(W,new THREE.CylinderGeometry(1.3,1.3,1,48),M(0xbfdcf2,0.3),-2.4,0.5,0);
+  const bw=mk(W,new THREE.CylinderGeometry(1.25,1.25,0.85,48),M(0x3b82c4,0.7),-2.4,0.45,0);
+  mk(W,new THREE.CylinderGeometry(1.1,1.25,1,48),M(0xcfe9f7,0.25),2.4,0.5,0);
+
+  const ig=new THREE.Group();W.add(ig);
+  for(let i=0;i<8;i++){const a=i*0.785;mk(ig,new THREE.BoxGeometry(0.3,0.3,0.3),M(0xdff4ff,0.85),2.4+Math.cos(a),0.25+Math.random()*0.5,Math.sin(a));}
+
+  const bg=new THREE.Group();W.add(bg);const bub=[];
+  for(let i=0;i<10;i++)bub.push(mk(bg,new THREE.SphereGeometry(0.05,8,8),M(0xffffff,0.6),-2.4+(Math.random()-0.5)*1.6,0.2,(Math.random()-0.5)*1.6));
+
+  const wg=mk(W,new THREE.CylinderGeometry(0.95,0.95,0.05,48),M(0xe8f4f8,0.45),0,0.025,2);
+
+  const F=new THREE.Group();W.add(F);
+  const OUT=[[0,0],[0.9,0],[0.9,0.12],[0.36,1.5],[0.36,2.2],[0.46,2.2]].map(p=>new THREE.Vector2(p[0],p[1]));
+  mk(F,new THREE.LatheGeometry(OUT,32),M(0xe8f1f4,0.25));
+  const rAt=y=>{const P=[[0.9,0],[0.9,0.12],[0.36,1.5],[0.36,2.2]];for(let i=0;i<3;i++){const a=P[i],b=P[i+1];if(y<=b[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);}return 0.36;};
+  const liqGeo=L=>{const p=[new THREE.Vector2(0,0)];for(let y=0;y<L;y+=0.06)p.push(new THREE.Vector2(rAt(y)*0.92,y));p.push(new THREE.Vector2(rAt(L)*0.92,L),new THREE.Vector2(0,L));return new THREE.LatheGeometry(p,32);};
+  const liq=mk(F,liqGeo(0.01),M(0xffffff,0.85));
+
+  const CR=new THREE.Group();F.add(CR);
+  for(let i=0;i<60;i++){const a=Math.random()*6.28,r=Math.random()*0.55;const m=mk(CR,new THREE.BoxGeometry(0.1,0.04,0.26),M(0xffffff),Math.cos(a)*r,0.04+Math.random()*0.03,Math.sin(a)*r);m.rotation.y=Math.random()*3;}
+
+  let cl=0,ll=-1;
+  const TG=new THREE.Vector3(),CT=new THREE.Vector3(),CC=new THREE.Color(),HC=new THREE.Color(0xf59e0b),WC=new THREE.Color(0x3b82c4),v=new THREE.Vector3();
+  const POS={bench:[0,0,0],bath:[-2.4,0.3,0],ice:[2.4,0.3,0]};
+  const lab1=$('lab1'),lab2=$('lab2');
+  function place(el,obj,dy,show){
+    if(!show){el.style.display='none';return;}
+    obj.getWorldPosition(v);v.y+=dy;v.project(cam);
+    el.style.display='block';
+    el.style.left=((v.x+1)/2*cv.clientWidth)+'px';
+    el.style.top=((1-v.y)/2*cv.clientHeight)+'px';
+  }
+  function frame(){
+    requestAnimationFrame(frame);
+    const t=performance.now()/1000;
+    cl+=(sc.lv-cl)*0.06;
+    if(Math.abs(cl-ll)>0.003){liq.geometry.dispose();liq.geometry=liqGeo(Math.max(cl,0.01));ll=cl;}
+    liq.visible=cl>0.02;
+    liq.material.color.lerp(CC.set(sc.col),0.06);
+    F.position.lerp(TG.set(...POS[sc.fx]),0.06);
+    CR.position.lerp(CT.set(0,0,sc.pw===3?2:0),0.06);
+    CR.visible=sc.pw>0;
+    const k=sc.pw===1?0.5:1;CR.children.forEach(m=>m.scale.setScalar(k));
+    bw.material.color.lerp(sc.heat?HC:WC,0.05);
+    bub.forEach((b,i)=>{b.visible=sc.heat;b.position.y=0.2+((t*0.35+i*0.13)%1)*0.6;});
+    ig.visible=sc.ice;wg.visible=sc.watch;
+    R.render(scene,cam);
+    place(lab1,F,2.7,!sc.watch);
+    place(lab2,wg,0.9,sc.watch);
+  }
+  function size(){const w=cv.clientWidth,h=cv.clientHeight||1;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  addEventListener('resize',size);size();frame();
+  let dx=null;
+  cv.addEventListener('pointerdown',e=>{dx=e.clientX});
+  addEventListener('pointerup',()=>{dx=null});
+  cv.addEventListener('pointermove',e=>{if(dx===null)return;W.rotation.y=Math.max(-0.9,Math.min(0.9,W.rotation.y+(e.clientX-dx)*0.008));dx=e.clientX;});
+}
+
+/* ---------- playback ---------- */
+function setLabels(){
+  $('lab1').textContent=sc.pw===1?(sc.lv>0?'حمض الساليسيليك وأنهيدريد الخل':'حمض الساليسيليك'):sc.pw===2?'أسبرين راسب في المحلول':sc.lv>0?'محلول التفاعل':'الدورق';
+}
+function setCap(t){$('cap').textContent=t;}
+function setPlay(on){
+  playing=on;clearTimeout(timer);
+  $('play').textContent=on?'إيقاف مؤقت':(S.step>=PR.length?'إعادة التشغيل':'تشغيل');
+  if(on)tick();
+}
+function tick(){
+  if(!playing)return;
+  if(S.step>=PR.length){setPlay(false);return;}
+  run();
+  timer=setTimeout(tick,+$('spd').value);
+}
+function run(){
+  if(S.step>=PR.length)return;
+  const p=PR[S.step];
+  Object.assign(sc,p.p);
+  S.step++;
+  if(S.step===PR.length)S.done[2]=true;
+  setLabels();
+  setCap(S.step===PR.length?`اكتمل التنفيذ. الأسبرين الناتج على الساعة الزجاجية.\n${p.o}`:`الخطوة ${S.step} من ${PR.length}: ${p.t}\n${p.o}${p.w?'\n⚠ '+p.w:''}`);
+  renderTabs();
+  if(ST[S.cur].proc)renderBody();
+}
+function manual(){setPlay(false);run();}
+function reset(){
+  setPlay(false);
+  sc={fx:'bench',lv:0,col:'#ffffff',heat:false,ice:false,pw:0,watch:false};
+  S.step=0;S.done[2]=false;
+  setLabels();
+  setCap('تمت إعادة الضبط. اضغط تشغيل لمشاهدة المحاكاة تلقائيًا، أو نفّذ الخطوات واحدة واحدة.');
+  render();
+}
+
+/* ---------- panel ---------- */
+function checkDone(){ST.forEach((s,i)=>{if(!s.proc)S.done[i]=S.ch[i]===s.a&&(!s.txt||(S.tx[i]||'').trim().length>=20);});}
+function calcUp(){
+  if(!$('m0'))return;
+  const m=parseFloat($('m0').value)||0,a=parseFloat($('ma').value);
+  S.m0=$('m0').value;S.ma=$('ma').value;
+  const th=m/138.12*180.16;
+  $('th').textContent=`الناتج النظري للأسبرين = ${th.toFixed(3)} غ`;
+  if(a>0&&th>0){
+    const p=a/th*100;
+    const n=p>100?'أعلى من 100%: غالبًا بقايا رطوبة أو شوائب، أعد التجفيف وتحقق من النقاء.':p>=75?'مردود جيد للتجربة التعليمية.':p>=50?'مردود مقبول، راجع الفقد أثناء النقل والترشيح وكفاية التبريد.':'مردود منخفض: راجع زمن التسخين ودرجته، وتبريد الدورق قبل الترشيح.';
+    $('pc').textContent=`المردود المئوي = ${p.toFixed(1)}%. ${n}`;
+  }else $('pc').textContent='';
+}
+function renderTabs(){
+  $('prog').textContent=`أنجزت ${S.done.filter(Boolean).length} من ${ST.length} مراحل`;
+  $('tabs').innerHTML=ST.map((s,i)=>`<button class="tab${i===S.cur?' on':''}${S.done[i]?' ok':''}" data-i="${i}">${i+1}. ${s.b}</button>`).join('');
+}
+function renderBody(){
+  const i=S.cur,s=ST[i];
+  let h=`<span class="tag">${s.b} · ${s.l}</span><h2>${s.t}</h2><p>${s.x}</p>`;
+  if(s.proc){
+    if(S.step<PR.length){
+      const p=PR[S.step];
+      h+=`<div class="fb">الخطوة ${S.step+1} من ${PR.length}: ${p.t}${p.w?`<div class="fb bad">⚠ ${p.w}</div>`:''}<div style="margin-top:8px"><button class="btn pri" id="go">نفّذ هذه الخطوة يدويًا</button></div></div>`;
+    }else h+=`<div class="fb good">اكتمل التنفيذ. احسب الآن المردود وقارنه بالناتج النظري.</div>`;
+    h+=`<div class="calc"><label>كتلة حمض الساليسيليك (غ)<input id="m0" type="number" step="0.01"></label><div class="res" id="th"></div><label>الكتلة الفعلية للناتج بعد التجفيف (غ)<input id="ma" type="number" step="0.01"></label><div class="res" id="pc"></div><div class="mut">أنهيدريد الخل في فائض (5.0 مل ≈ 0.053 مول، مقابل ≈ 0.014 مول من الحمض)، فالمحدد هو حمض الساليسيليك.</div></div>`;
+  }else{
+    h+=`<p class="q">${s.q}</p><div class="opts">${s.o.map((o,j)=>`<button class="btn" data-o="${j}">${o}</button>`).join('')}</div>`;
+    if(S.ch[i]!==undefined)h+=`<div class="fb ${S.ch[i]===s.a?'good':'bad'}">${s.f[S.ch[i]]}</div>`;
+    if(s.txt)h+=`<p class="q">تحدٍّ إضافي: اكتب تحسينًا ثانيًا من تصميمك وبرّر أثره (20 حرفًا على الأقل).</p><textarea id="ta"></textarea>`;
+  }
+  $('body').innerHTML=h;
+  if($('ta'))$('ta').value=S.tx[i]||'';
+  if($('m0')){$('m0').value=S.m0;$('ma').value=S.ma;}
+  $('prev').disabled=i===0;$('next').disabled=i===ST.length-1;
+  calcUp();
+}
+function render(){renderTabs();renderBody();}
+
+$('play').onclick=()=>{
+  if(playing){setPlay(false);return;}
+  if(S.step>=PR.length)reset();
+  setPlay(true);
+};
+$('step').onclick=manual;
+$('rst').onclick=reset;
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){S.cur=+b.dataset.i;render();}};
+$('prev').onclick=()=>{if(S.cur>0){S.cur--;render();}};
+$('next').onclick=()=>{if(S.cur<ST.length-1){S.cur++;render();}};
+$('body').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o!==undefined){S.ch[S.cur]=+b.dataset.o;checkDone();render();}
+  else if(b.id==='go')manual();
+};
+$('body').oninput=e=>{
+  if(e.target.id==='ta'){S.tx[S.cur]=e.target.value;checkDone();renderTabs();}
+  else if(e.target.id==='m0'||e.target.id==='ma')calcUp();
+};
+
+if(typeof THREE!=='undefined')init3D();
+else $('cv').innerHTML='<div class="fallback">تعذّر تحميل المشهد ثلاثي الأبعاد من الشبكة، لكن الخطوات والحسابات تعمل في اللوحة.</div>';
+setLabels();
+setCap('المحاكاة جاهزة. ستبدأ تلقائيًا بعد لحظات، ويمكنك إيقافها أو تنفيذ الخطوات يدويًا.');
+render();
+setTimeout(()=>{if(!playing&&S.step===0)setPlay(true);},1200);
+</script>
+</body>
+</html>
